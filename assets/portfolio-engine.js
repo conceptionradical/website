@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Global function to trigger French translation and show the disclaimer
-function triggerFrenchTranslation() {
+// Helper to execute the actual Google Translate switch
+function executeFrenchTranslation() {
   const selectField = document.querySelector('.goog-te-combo');
   if (selectField) {
     selectField.value = 'fr';
@@ -124,4 +124,124 @@ function triggerFrenchTranslation() {
   }
 }
 
-// ... keep your existing renderPortfolio, openProjectViewer, closeProjectViewer, and toggleFullscreen functions below ...
+// Create and show the Section 3.2 Google Translate notice modal
+function showTranslateNoticeModal(onConfirm) {
+  let modal = document.getElementById('translateNoticeModal');
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'translateNoticeModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'translateModalTitle');
+    modal.style.cssText = `
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    `;
+
+    modal.innerHTML = `
+      <div style="
+        background: var(--bg, #181a1b);
+        color: var(--text, #f1f1f1);
+        border: 1px solid var(--border, #333);
+        border-radius: 6px;
+        max-width: 520px;
+        width: 100%;
+        padding: 1.5rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        font-family: 'Montserrat', sans-serif;
+        line-height: 1.6;
+      ">
+        <h3 id="translateModalTitle" style="margin: 0 0 0.75rem 0; font-size: 1.2rem; color: var(--accent, #4ade80);">
+          Website Translation Notice (Privacy Policy – Section 3.2)
+        </h3>
+        <p style="margin: 0 0 1rem 0; font-size: 0.95rem;">
+          Using the Google Translate widget is for convenience only; the original English version remains the sole official text.
+        </p>
+        <p style="margin: 0 0 1.25rem 0; font-size: 0.95rem;">
+          Translation usage is subject to 
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent, #4ade80); text-decoration: underline;">Google’s Privacy Policy</a> 
+          and terms. No data collected by Google is transmitted to or stored by Conception Radical. 
+          See our <a href="privacy-policy.html" style="color: var(--accent, #4ade80); text-decoration: underline;">Privacy Policy</a> for details.
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" id="translateCancelBtn" style="
+            padding: 0.55rem 1rem;
+            background: transparent;
+            color: var(--muted, #bbb);
+            border: 1px solid var(--border, #444);
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+          ">Cancel</button>
+          <button type="button" id="translateConfirmBtn" style="
+            padding: 0.55rem 1.1rem;
+            background: var(--accent, #4ade80);
+            color: #181a1b;
+            border: none;
+            border-radius: 4px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+          ">Accept &amp; Translate to French</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Close when clicking the dark backdrop
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.style.display = 'none';
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        modal.style.display = 'none';
+      }
+    });
+  }
+
+  const cancelBtn = document.getElementById('translateCancelBtn');
+  const confirmBtn = document.getElementById('translateConfirmBtn');
+
+  cancelBtn.onclick = () => {
+    modal.style.display = 'none';
+  };
+
+  confirmBtn.onclick = () => {
+    modal.style.display = 'none';
+    sessionStorage.setItem('cr_translate_notice_accepted', 'true');
+    onConfirm();
+  };
+
+  modal.style.display = 'flex';
+  confirmBtn.focus();
+}
+
+// Global function to trigger French translation after showing Section 3.2 notice
+function triggerFrenchTranslation() {
+  const selectField = document.querySelector('.goog-te-combo');
+  if (!selectField) {
+    alert("Translation engine is still loading. Please try again in a moment.");
+    return;
+  }
+
+  // If already accepted in this browser session, translate immediately
+  if (sessionStorage.getItem('cr_translate_notice_accepted') === 'true') {
+    executeFrenchTranslation();
+    return;
+  }
+
+  // Otherwise show the Section 3.2 privacy disclosure first
+  showTranslateNoticeModal(executeFrenchTranslation);
+}
+
