@@ -229,12 +229,6 @@ function showTranslateNoticeModal(onConfirm) {
 
 // Global function to trigger French translation after showing Section 3.2 notice
 function triggerFrenchTranslation() {
-  const selectField = document.querySelector('.goog-te-combo');
-  if (!selectField) {
-    alert("Translation engine is still loading. Please try again in a moment.");
-    return;
-  }
-
   // If already accepted in this browser session, translate immediately
   if (sessionStorage.getItem('cr_translate_notice_accepted') === 'true') {
     executeFrenchTranslation();
@@ -244,4 +238,3 @@ function triggerFrenchTranslation() {
   // Otherwise show the Section 3.2 privacy disclosure first
   showTranslateNoticeModal(executeFrenchTranslation);
 }
-
