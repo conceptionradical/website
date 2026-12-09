@@ -1,0 +1,43 @@
+# Default: allow search engines and AI search/citation crawlers
+User-agent: *
+Allow: /
+Disallow: /client-portal.html
+
+# Block common AI training and scraping bots from /assets/ and /portfolio/
+User-agent: GPTBot
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: ClaudeBot
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: Google-Extended
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: CCBot
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: Bytespider
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: Meta-ExternalAgent
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: Amazonbot
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: Applebot-Extended
+Disallow: /assets/
+Disallow: /portfolio/
+
+User-agent: MistralAI-Training
+Disallow: /assets/
+Disallow: /portfolio/
+
+Sitemap: https://conceptionradical.com/sitemap.xml
